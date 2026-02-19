@@ -1,0 +1,29 @@
+{
+    "connections": [
+        {
+            "name": "Sample E-Commerce DB",
+            "db_type": "sqlite",
+            "host": "localhost",
+            "database_name": "sample_target.db",
+            "description": "Built-in demo database with customers, orders, products, and order items."
+        },
+        {
+            "name": "Analytics Warehouse (Demo)",
+            "db_type": "postgresql",
+            "host": "analytics.example.com",
+            "port": 5432,
+            "database_name": "analytics_prod",
+            "username": "readonly",
+            "description": "Simulated analytics warehouse connection for demonstration."
+        },
+        {
+            "name": "Marketing DB (Demo)",
+            "db_type": "mysql",
+            "host": "marketing-db.internal",
+            "port": 3306,
+            "database_name": "marketing",
+            "username": "report_user",
+            "description": "Simulated marketing database for campaign analytics."
+        }
+    ]
+}
