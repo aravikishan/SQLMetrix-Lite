@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLMetrix Lite - Natural Language to SQL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-database"></i>
+                <span>SQLMetrix <small>Lite</small></span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-view="query">
+                <i class="fas fa-comment-dots"></i> <span>NL Query</span>
+            </a>
+            <a href="#" class="nav-item" data-view="schema">
+                <i class="fas fa-sitemap"></i> <span>Schema Browser</span>
+            </a>
+            <a href="#" class="nav-item" data-view="connections">
+                <i class="fas fa-plug"></i> <span>Connections</span>
+            </a>
+            <a href="#" class="nav-item" data-view="history">
+                <i class="fas fa-history"></i> <span>History</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="ai-status" id="aiStatus">
+                <i class="fas fa-robot"></i>
+                <span>Cloudflare AI</span>
+                <span class="status-dot online"></span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header Bar -->
+        <header class="top-bar">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1 id="pageTitle">Natural Language Query</h1>
+            <div class="header-actions">
+                <span class="connection-badge" id="connectionBadge">
+                    <i class="fas fa-database"></i> Sample E-Commerce DB
+                </span>
+            </div>
+        </header>
+
+        <!-- View: NL Query -->
+        <section class="view active" id="viewQuery">
+            <div class="query-panel">
+                <div class="input-group">
+                    <label for="nlInput">Ask a question about your data</label>
+                    <div class="nl-input-wrapper">
+                        <textarea id="nlInput" rows="3"
+                            placeholder="e.g., Show top 10 customers by total order value"></textarea>
+                        <button class="btn btn-primary btn-generate" id="btnGenerate">
+                            <i class="fas fa-magic"></i> Generate SQL
+                        </button>
+                    </div>
+                    <div class="quick-queries">
+                        <span class="label">Try:</span>
+                        <button class="chip" data-query="Show all customers from New York">Customers from NY</button>
+                        <button class="chip" data-query="Top 10 customers by total order value">Top customers</button>
+                        <button class="chip" data-query="Total revenue by product category">Revenue by category</button>
+                        <button class="chip" data-query="Most popular products by quantity sold">Popular products</button>
+                        <button class="chip" data-query="Average order value">Average order</button>
+                    </div>
+                </div>
+
+                <div class="sql-output" id="sqlOutput" style="display:none;">
+                    <div class="sql-header">
+                        <h3><i class="fas fa-code"></i> Generated SQL</h3>
+                        <div class="sql-meta" id="sqlMeta"></div>
+                    </div>
+                    <pre class="sql-code" id="sqlCode"></pre>
+                    <div class="sql-validation" id="sqlValidation"></div>
+                    <div class="sql-actions">
+                        <button class="btn btn-success" id="btnExecute">
+                            <i class="fas fa-play"></i> Execute Query
+                        </button>
+                        <button class="btn btn-outline" id="btnCopy">
+                            <i class="fas fa-copy"></i> Copy SQL
+                        </button>
+                        <button class="btn btn-outline" id="btnEdit">
+                            <i class="fas fa-edit"></i> Edit SQL
+                        </button>
+                    </div>
+                </div>
+
+                <div class="results-panel" id="resultsPanel" style="display:none;">
+                    <div class="results-header">
+                        <h3><i class="fas fa-table"></i> Results</h3>
+                        <div class="results-meta" id="resultsMeta"></div>
+                    </div>
+                    <div class="results-tabs">
+                        <button class="tab active" data-tab="table">
+                            <i class="fas fa-table"></i> Table
+                        </button>
+                        <button class="tab" data-tab="chart">
+                            <i class="fas fa-chart-bar"></i> Chart
+                        </button>
+                    </div>
+                    <div class="tab-content active" id="tabTable">
+                        <div class="table-wrapper">
+                            <table class="data-table" id="dataTable">
+                                <thead id="dataTableHead"></thead>
+                                <tbody id="dataTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="tabChart">
+                        <canvas id="resultsChart" width="800" height="400"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+                <div class="spinner"></div>
+                <p id="loadingText">Generating SQL...</p>
+            </div>
+        </section>
+
+        <!-- View: Schema Browser -->
+        <section class="view" id="viewSchema">
+            <div class="schema-browser">
+                <div class="schema-sidebar">
+                    <h3><i class="fas fa-sitemap"></i> Tables</h3>
+                    <div class="table-list" id="tableList"></div>
+                </div>
+                <div class="schema-detail">
+                    <div class="schema-placeholder" id="schemaPlaceholder">
+                        <i class="fas fa-hand-pointer"></i>
+                        <p>Select a table to view its columns</p>
+                    </div>
+                    <div class="column-table-wrapper" id="columnTableWrapper" style="display:none;">
+                        <h3 id="selectedTableName"></h3>
+                        <table class="data-table" id="columnTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Column</th>
+                                    <th>Type</th>
+                                    <th>PK</th>
+                                    <th>Nullable</th>
+                                </tr>
+                            </thead>
+                            <tbody id="columnTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: Connections -->
+        <section class="view" id="viewConnections">
+            <div class="connections-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-plug"></i> Connection Profiles</h3>
+                    <button class="btn btn-primary btn-sm" id="btnAddConnection">
+                        <i class="fas fa-plus"></i> Add Connection
+                    </button>
+                </div>
+                <div class="connections-list" id="connectionsList"></div>
+            </div>
+            <!-- Add connection modal -->
+            <div class="modal" id="modalAddConnection" style="display:none;">
+                <div class="modal-backdrop"></div>
+                <div class="modal-content">
+                    <h3>New Connection Profile</h3>
+                    <form id="formAddConnection">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" name="name" required placeholder="My Database">
+                        </div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select name="db_type">
+                                <option value="sqlite">SQLite</option>
+                                <option value="postgresql">PostgreSQL</option>
+                                <option value="mysql">MySQL</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Host</label>
+                            <input type="text" name="host" value="localhost">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea name="description" rows="2"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" id="btnCancelConnection">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Create</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- View: History -->
+        <section class="view" id="viewHistory">
+            <div class="history-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-history"></i> Query History</h3>
+                    <button class="btn btn-outline btn-sm" id="btnRefreshHistory">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
