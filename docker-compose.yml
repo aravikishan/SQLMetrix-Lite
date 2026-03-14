@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  sqlmetrix-lite:
+    build: .
+    container_name: sqlmetrix-lite
+    ports:
+      - "8022:8022"
+    environment:
+      - SQLMETRIX_PORT=8022
+      - SQLMETRIX_DEBUG=false
+      - CF_ACCOUNT_ID_1=${CF_ACCOUNT_ID_1:-}
+      - CF_API_TOKEN_1=${CF_API_TOKEN_1:-}
+      - CF_ACCOUNT_ID_2=${CF_ACCOUNT_ID_2:-}
+      - CF_API_TOKEN_2=${CF_API_TOKEN_2:-}
+      - CF_ACCOUNT_ID_3=${CF_ACCOUNT_ID_3:-}
+      - CF_API_TOKEN_3=${CF_API_TOKEN_3:-}
+    volumes:
+      - sqlmetrix_data:/app/instance
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8022/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  sqlmetrix_data:
